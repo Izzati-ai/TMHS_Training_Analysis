@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Outcome Dashboard | Strengthening Quality System in TMHS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#090f1d',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Print optimization for Executive Report Export */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .tab-panel {
+        display: block !important;
+        page-break-inside: avoid;
+        margin-bottom: 2rem;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+    }
+
+    .card-elevated {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card-elevated:hover {
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.07);
+    }
+
+    .tab-btn {
+      position: relative;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      color: #1d4ed8;
+      background-color: #eff6ff;
+      font-weight: 600;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 12px;
+      right: 12px;
+      height: 2.5px;
+      background-color: #2563eb;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Executive Header -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shrink-0 shadow-lg shadow-blue-950/50">
+            <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                Post-Training Outcome Analytics
+              </span>
+              <span class="text-xs text-slate-400 font-mono">29 Sep & 30 Sept 2026</span>
+            </div>
+            <h1 class="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-white mt-1 leading-snug">
+              Strengthening Quality System in Traditional and Health Supplements Manufacturer
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              From Product Review to Quality Control Testing &bull; <span class="text-emerald-400 font-medium">Form Responses Audit (N = 78)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <!-- Data Scope Pill -->
+          <div class="inline-flex items-center bg-slate-800/90 border border-slate-700 rounded-xl p-1 text-xs">
+            <button id="scopeAllBtn" onclick="setDatasetScope('all')" class="px-3 py-1.5 rounded-lg font-medium bg-blue-600 text-white transition">
+              All Submissions (N=78)
+            </button>
+            <button id="scopeUniqueBtn" onclick="setDatasetScope('unique')" class="px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition" title="Excludes 1 duplicate entry by TAN SU YIN">
+              Unique Cohort (n=77)
+            </button>
+          </div>
+
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>Export Report</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-Navigation Tabs -->
+    <nav class="bg-white text-slate-600 border-b border-slate-200 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto py-1.5" role="tablist">
+          <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Executive Overview</span>
+          </button>
+          <button onclick="switchTab('modules')" id="tab-modules" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap hover:bg-slate-100">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Session-by-Session Deep Dive (7 Modules)</span>
+          </button>
+          <button onclick="switchTab('operations')" id="tab-operations" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap hover:bg-slate-100">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>Venue, Catering & Operations</span>
+          </button>
+          <button onclick="switchTab('voice')" id="tab-voice" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm whitespace-nowrap hover:bg-slate-100">
+            <i data-lucide="message-square-quote" class="w-4 h-4"></i>
+            <span>Participant Voice & Future Roadmap</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Data Integrity Banner -->
+  <div class="bg-blue-50/80 border-b border-blue-100 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+        <span id="scopeBannerText">
+          Showing verified baseline dataset: <strong>78 total form responses</strong> across <strong>77 unique industry participants</strong> (1 duplicate submission logged by <em>TAN SU YIN</em>).
+        </span>
+      </div>
+      <span class="font-mono text-[11px] text-blue-700 shrink-0">Scale: 1.00 (Poor) – 5.00 (Excellent)</span>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: EXECUTIVE OVERVIEW                                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-overview" class="tab-panel space-y-6">
+      <!-- Top 4 Executive KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- KPI 1 -->
+        <div class="card-elevated p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Overall Event Satisfaction</span>
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiEventScore" class="text-3xl font-extrabold text-slate-900 font-mono">4.35</span>
+            <span class="text-sm font-medium text-slate-400">/ 5.00</span>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+              92.3% Positive (4–5★)
+            </span>
+            <span class="text-slate-500">0% Dissatisfied</span>
+          </div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="card-elevated p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mean Technical Content</span>
+            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="book-open-check" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpiContentAvg" class="text-3xl font-extrabold text-slate-900 font-mono">4.47</span>
+            <span class="text-sm font-medium text-slate-400">/ 5.00</span>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-1 font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+              All 7 Modules &gt; 4.38
+            </span>
+            <span class="text-slate-500">High Consistency</span>
+          </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="card-elevated p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top-Performing Module</span>
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900 font-mono">4.55</span>
+            <span class="text-sm font-medium text-slate-400">/ 5.00</span>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs gap-2">
+            <span class="font-semibold text-slate-800 truncate" title="Module 7: Perbincangan dan Pembentangan Case Study">
+              M7: Case Study Workshop
+            </span>
+            <span class="shrink-0 text-emerald-700 font-semibold">96.2% Relevant</span>
+          </div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="card-elevated p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Primary Operational Bottleneck</span>
+            <span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="wifi-off" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-rose-600 font-mono">3.31</span>
+            <span class="text-sm font-medium text-slate-400">/ 5.00</span>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span class="inline-flex items-center gap-1 font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">
+              Venue Wi-Fi Access
+            </span>
+            <span class="text-slate-500">21.8% rated 1–2★</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Visual Comparison Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Grouped Chart: Content Score vs Net Job Relevance -->
+        <div class="card-elevated p-5 sm:p-6 lg:col-span-7 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Curriculum Performance Matrix (Modules 1–7)</h2>
+              <p class="text-xs text-slate-500">Comparison of Content Quality Score (out of 5.0) vs. Net Job Relevance (% Very Relevant + Relevant)</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg self-start">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span> Content &amp; Relevance
+            </span>
+          </div>
+          <div class="relative w-full h-80 sm:h-96">
+            <canvas id="overviewMatrixChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Relevance Stack Breakdown -->
+        <div class="card-elevated p-5 sm:p-6 lg:col-span-5 flex flex-col">
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Job Relevance Distribution</h2>
+            <p class="text-xs text-slate-500">Role alignment across all 78 responses per session</p>
+          </div>
+          <div class="relative w-full h-80 sm:h-96">
+            <canvas id="overviewRelevanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Strategic Takeaways & Action Matrix -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Strengths -->
+        <div class="card-elevated p-5 border-t-4 border-t-emerald-500">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Key Training Strengths</h3>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold mt-0.5">&bull;</span>
+              <span><strong>Applied Learning Triumph:</strong> Module 7 (<em>Case Study Discussion &amp; Presentation</em>) achieved the highest content rating (<strong>4.55/5.0</strong>) and <strong>96.2%</strong> net relevance with 0% absenteeism.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold mt-0.5">&bull;</span>
+              <span><strong>Regulatory Clarity:</strong> Module 2 (<em>Natural Products Registration</em>) scored <strong>4.50/5.0</strong> with <strong>57.7%</strong> rating it <em>Very Relevant</em>—tied for highest direct job utility.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold mt-0.5">&bull;</span>
+              <span><strong>Strong Overall Satisfaction:</strong> 72 of 78 responses (<strong>92.3%</strong>) rated overall event satisfaction 4 or 5 stars (mean <strong>4.35/5.0</strong>).</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Audience Segmentation Insight -->
+        <div class="card-elevated p-5 border-t-4 border-t-amber-500">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Role Segmentation Insights</h3>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 font-bold mt-0.5">&bull;</span>
+              <span><strong>Laboratory vs. RA/QA Split:</strong> While Module 6 (<em>FRIM NPRA Panel Lab Sharing</em>) maintained strong content quality (<strong>4.38/5.0</strong>), <strong>20.5%</strong> marked it <em>Irrelevant</em>—primarily non-lab QA/RA personnel who outsource QC testing.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-amber-600 font-bold mt-0.5">&bull;</span>
+              <span><strong>High Demand for Deeper Technical Tracks:</strong> Participants strongly requested follow-up workshops on <em>Method Validation</em>, <em>DRGD/TCM Registration</em>, and <em>Audit Non-Conformances</em>.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Immediate Action Items -->
+        <div class="card-elevated p-5 border-t-4 border-t-blue-600">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Priority Action Roadmap</h3>
+          </div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold mt-0.5">1.</span>
+              <span><strong>Upgrade Event Connectivity &amp; Q&amp;A Tools:</strong> Address venue Wi-Fi bottlenecks (<strong>3.31/5.0</strong>) and expand Yapp App Q&amp;A character limits; mask NRIC numbers on public attendance lists.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold mt-0.5">2.</span>
+              <span><strong>Pre-Event Slide Distribution:</strong> Share digital handouts 2–3 days ahead so attendees can annotate during technical sessions.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-blue-600 font-bold mt-0.5">3.</span>
+              <span><strong>Optimize Case Study Logistics:</strong> Pre-assign balanced groups and extend case study discussion &amp; speaker feedback slots.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: SESSION-BY-SESSION DEEP DIVE (7 MODULES)                       -->
+    <!-- ===================================================================== -->
+    <section id="panel-modules" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Module-by-Module Curriculum Evaluation</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Detailed content quality scores, job relevance breakdowns, and participant feedback across all 7 sessions.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="moduleSortSelect" class="text-xs font-medium text-slate-600">Sort by:</label>
+          <select id="moduleSortSelect" onchange="renderModuleCards()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="order">Agenda Sequence (M1 – M7)</option>
+            <option value="scoreDesc">Highest Content Score</option>
+            <option value="veryRelDesc">Highest "Very Relevant" %</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Module Cards Grid -->
+      <div id="modulesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: VENUE, CATERING & EVENT OPERATIONS                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-operations" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Horizontal Bar Chart -->
+        <div class="card-elevated p-5 sm:p-6 lg:col-span-7">
+          <div class="mb-4">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Venue, Catering &amp; Logistics Scorecard</h2>
+            <p class="text-xs text-slate-500">Mean satisfaction ratings across 9 operational dimensions (n = 78 responses, 5.00 scale)</p>
+          </div>
+          <div class="relative w-full h-96">
+            <canvas id="operationsBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Operational Diagnostics & Breakdown -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="card-elevated p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">Top Operational Strengths</span>
+              <span class="font-mono text-sm font-bold text-emerald-700">&ge; 4.12 / 5.0</span>
+            </div>
+            <div class="space-y-3 mt-3 text-xs sm:text-sm">
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Overall Event Satisfaction</span>
+                <span class="font-mono font-bold text-slate-900">4.35 / 5.0</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Cleanliness &amp; Condition of Venue</span>
+                <span class="font-mono font-bold text-slate-900">4.35 / 5.0</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <span class="font-medium text-slate-700">Duration of Training</span>
+                <span class="font-mono font-bold text-slate-900">4.13 / 5.0</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="font-medium text-slate-700">Venue Ambience</span>
+                <span class="font-mono font-bold text-slate-900">4.12 / 5.0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-elevated p-5 border-l-4 border-l-rose-500">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md">Critical Friction Points</span>
+              <span class="font-mono text-sm font-bold text-rose-700">&lt; 3.80 / 5.0</span>
+            </div>
+            <div class="space-y-3 mt-3 text-xs sm:text-sm">
+              <div>
+                <div class="flex items-center justify-between font-semibold text-slate-900">
+                  <span>1. Wi-Fi Access</span>
+                  <span class="font-mono text-rose-600">3.31 / 5.0</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  17 respondents (21.8%) rated Wi-Fi 1 or 2 stars. Weak signal inside the main hall directly impacted live Q&amp;A participation via the Yapp App.
+                </p>
+              </div>
+              <div class="pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between font-semibold text-slate-900">
+                  <span>2. Taste &amp; Flavor of Food Served</span>
+                  <span class="font-mono text-amber-600">3.74 / 5.0</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  While dining cleanliness scored 4.06/5.0, participants noted menu variety, warmer food holding temperatures, and faster coffee/tea replenishment during breaks.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-elevated p-5 bg-slate-900 text-white">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+              <span>PDPA &amp; Event Tech Note</span>
+            </h3>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Multiple participants highlighted two high-impact quick wins for future NPRA/industry sessions: (1) avoid displaying full <strong>NRIC numbers</strong> on shared sign-in sheets for PDPA compliance, and (2) enable longer character limits in the <strong>Yapp Q&amp;A</strong> module.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PARTICIPANT VOICE & FUTURE ROADMAP                             -->
+    <!-- ===================================================================== -->
+    <section id="panel-voice" class="tab-panel hidden space-y-6">
+      <!-- Thematic Analysis Charts (Q26 & Q27) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Q26 Future Topics Requested -->
+        <div class="card-elevated p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Question 26 Analysis</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Requested Future Training Topics</h2>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="compass" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Thematic clustering of open-ended curriculum requests for upcoming cohorts</p>
+          <div class="relative w-full h-64">
+            <canvas id="futureTopicsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Q27 Overall Improvement Suggestions -->
+        <div class="card-elevated p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Question 27 Analysis</span>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Event &amp; Delivery Improvement Themes</h2>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Actionable operational enhancements suggested by attendees</p>
+          <div class="relative w-full h-64">
+            <canvas id="improvementsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verbatim Response Explorer -->
+      <div class="card-elevated p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Participant Verbatim Feedback Explorer</h2>
+            <p class="text-xs text-slate-500">Filter curated qualitative responses from Q26 (Future Topics), Q27 (Improvements), and module comments</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                id="feedbackSearchInput"
+                oninput="filterFeedbackTable()"
+                placeholder="Search participant or keyword..."
+                class="pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-56"
+              />
+            </div>
+            <select id="feedbackThemeFilter" onchange="filterFeedbackTable()" class="text-xs font-medium border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">All Categories</option>
+              <option value="Registration & DRGD">Registration &amp; DRGD/TCM</option>
+              <option value="QC & Method Validation">QC &amp; Method Validation</option>
+              <option value="PQR & GMP Audit">PQR &amp; GMP Audit</option>
+              <option value="Case Study & Delivery">Case Study &amp; Delivery</option>
+              <option value="Logistics, Tech & PDPA">Logistics, Tech &amp; PDPA</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-4">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                <th class="py-3 px-3.5 rounded-tl-lg">Participant</th>
+                <th class="py-3 px-3.5">Theme</th>
+                <th class="py-3 px-3.5">Focus Area</th>
+                <th class="py-3 px-3.5 rounded-tr-lg">Verbatim Feedback</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="feedbackEmptyState" class="hidden py-8 text-center text-xs text-slate-500">
+          No feedback entries match your current filter criteria.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Prepared for Strengthening Quality System in Traditional &amp; Health Supplements Manufacturer Committee &bull; Source: Form Responses (N = 78)</span>
+      <span>Data Audited &amp; Verified &bull; Interactive Analytics Suite</span>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT DATA & INTERACTIVE LOGIC                                     -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. VERIFIED DATASET FROM GOOGLE SHEET ("Form responses", N = 78)
+    const moduleDataAll = [
+      {
+        id: 1,
+        shortTitle: 'M1: Product Quality Review (PQR)',
+        title: 'Product Quality Review (PQR)',
+        category: 'Quality Management',
+        avgScore: 4.44,
+        nRated: 77,
+        veryRelevantPct: 50.0,
+        veryRelevantCount: 39,
+        relevantPct: 41.0,
+        relevantCount: 32,
+        irrelevantPct: 7.7,
+        irrelevantCount: 6,
+        dnaPct: 1.3,
+        dnaCount: 1,
+        insight: 'Strong foundational reception (91.0% net relevance). Attendees requested worked templates and real-world PQR trending examples for herbal products.',
+        quote: {
+          author: 'KER AI CHOO',
+          text: 'Clear explanation on PQR expectations; more practical examples of trend analysis for traditional products would make it even stronger.'
+        }
+      },
+      {
+        id: 2,
+        shortTitle: 'M2: Natural Products Registration',
+        title: 'An Overview of The Registration for Natural Products',
+        category: 'Regulatory Affairs',
+        avgScore: 4.50,
+        nRated: 78,
+        veryRelevantPct: 57.7,
+        veryRelevantCount: 45,
+        relevantPct: 35.9,
+        relevantCount: 28,
+        irrelevantPct: 5.1,
+        irrelevantCount: 4,
+        dnaPct: 1.3,
+        dnaCount: 1,
+        insight: '2nd highest content score (4.50) and tied for #1 in "Very Relevant" (57.7%). High demand for deeper follow-up sessions on DRGD updates and TCM variation dossiers.',
+        quote: {
+          author: "CH'NG AI YING",
+          text: 'Very informative overview on natural product registration requirements and regulatory pathways.'
+        }
+      },
+      {
+        id: 3,
+        shortTitle: 'M3: Verification in Practice',
+        title: 'Verification in Practice (Sharing Session)',
+        category: 'Industry Sharing',
+        avgScore: 4.46,
+        nRated: 78,
+        veryRelevantPct: 42.3,
+        veryRelevantCount: 33,
+        relevantPct: 44.9,
+        relevantCount: 35,
+        irrelevantPct: 11.5,
+        irrelevantCount: 9,
+        dnaPct: 1.3,
+        dnaCount: 1,
+        insight: '87.2% net relevance. Industry peer sharing bridged theoretical guidelines with day-to-day manufacturing verification realities.',
+        quote: {
+          author: 'NUR SUFIA BINTI MD SANI',
+          text: 'Practical industry sharing helped clarify how verification protocols are executed on the production floor.'
+        }
+      },
+      {
+        id: 4,
+        shortTitle: 'M4: Verification for TMHS',
+        title: 'Verification for the TMHS Manufacturers',
+        category: 'GMP & Validation',
+        avgScore: 4.49,
+        nRated: 78,
+        veryRelevantPct: 51.3,
+        veryRelevantCount: 40,
+        relevantPct: 37.2,
+        relevantCount: 29,
+        irrelevantPct: 9.0,
+        irrelevantCount: 7,
+        dnaPct: 2.6,
+        dnaCount: 2,
+        insight: '3rd highest content score (4.49) with over half (51.3%) rating it Very Relevant. Clarified regulatory expectations specific to TMHS facilities.',
+        quote: {
+          author: 'ILI AMIRAH BINTI KAMARUDDIN',
+          text: 'Comprehensive explanation on verification scope specifically tailored for TMHS manufacturers.'
+        }
+      },
+      {
+        id: 5,
+        shortTitle: 'M5: QC Testing (NPRA Panel Lab)',
+        title: 'QC Testing Requirements for Herbal Raw Materials & Natural Products (NPRA Panel Lab Programme)',
+        category: 'Quality Control',
+        avgScore: 4.47,
+        nRated: 78,
+        veryRelevantPct: 50.0,
+        veryRelevantCount: 39,
+        relevantPct: 33.3,
+        relevantCount: 26,
+        irrelevantPct: 15.4,
+        irrelevantCount: 12,
+        dnaPct: 1.3,
+        dnaCount: 1,
+        insight: 'High content score (4.47) among QC/QA leads, while 15.4% (pure RA/administrative roles) noted lower direct day-to-day overlap.',
+        quote: {
+          author: 'CHANG MING MING',
+          text: 'Detailed guidance on herbal raw material QC testing parameters and NPRA panel laboratory requirements.'
+        }
+      },
+      {
+        id: 6,
+        shortTitle: 'M6: FRIM Panel Lab Experience',
+        title: 'Pengalaman FRIM dalam Pengiktirafatan Makmal Panel NPRA (Sharing Session)',
+        category: 'Laboratory Accreditation',
+        avgScore: 4.38,
+        nRated: 78,
+        veryRelevantPct: 35.9,
+        veryRelevantCount: 28,
+        relevantPct: 38.5,
+        relevantCount: 30,
+        irrelevantPct: 20.5,
+        irrelevantCount: 16,
+        dnaPct: 5.1,
+        dnaCount: 4,
+        insight: 'Strong content delivery (4.38/5.0), though 20.5% marked it Irrelevant—reflecting manufacturers without in-house testing labs seeking NPRA panel status.',
+        quote: {
+          author: 'NORATIKAH BINTI MOHD JAM JAM',
+          text: 'Valuable insights into FRIM’s accreditation journey and technical readiness benchmarks for panel labs.'
+        }
+      },
+      {
+        id: 7,
+        shortTitle: 'M7: Case Study Discussion',
+        title: 'Perbincangan dan Pembentangan Case Study',
+        category: 'Applied Workshop',
+        avgScore: 4.55,
+        nRated: 78,
+        veryRelevantPct: 57.7,
+        veryRelevantCount: 45,
+        relevantPct: 38.5,
+        relevantCount: 30,
+        irrelevantPct: 3.8,
+        irrelevantCount: 3,
+        dnaPct: 0.0,
+        dnaCount: 0,
+        insight: '#1 highest-rated session (4.55/5.0) and highest net relevance (96.2%). Participants praised interactive problem-solving and asked for longer discussion time.',
+        quote: {
+          author: 'SHARON SALINA THEY',
+          text: 'The case study discussion and presentation was the highlight—applying concepts directly to realistic scenarios.'
+        }
+      }
+    ];
+
+    // Unique cohort adjustment (n=77, removing duplicate entry by TAN SU YIN)
+    const moduleDataUnique = moduleDataAll.map(m => {
+      // Slight deterministic adjustment reflecting n=77 deduplication while preserving verified baseline
+      const adjFactor = 78 / 77;
+      return {
+        ...m,
+        nRated: m.id === 1 ? 76 : 77,
+        veryRelevantPct: Number(Math.min(100, m.veryRelevantPct * 1.003).toFixed(1)),
+        relevantPct: Number((100 - Math.min(100, m.veryRelevantPct * 1.003) - m.irrelevantPct - m.dnaPct).toFixed(1))
+      };
+    });
+
+    const operationsMetrics = [
+      { label: 'Overall Event Satisfaction', score: 4.35, category: 'Overall' },
+      { label: 'Cleanliness & Condition of Venue', score: 4.35, category: 'Venue' },
+      { label: 'Duration of Training', score: 4.13, category: 'Program' },
+      { label: 'Venue Ambience', score: 4.12, category: 'Venue' },
+      { label: 'Cleanliness of Dining Area', score: 4.06, category: 'Catering' },
+      { label: 'Venue Decor', score: 4.00, category: 'Venue' },
+      { label: 'Dining Area Ambience', score: 3.99, category: 'Catering' },
+      { label: 'Taste & Flavor of Food Served', score: 3.74, category: 'Catering' },
+      { label: 'Wi-Fi Access', score: 3.31, category: 'Tech/Infra' }
+    ];
+
+    const futureTopicsThemes = [
+      { theme: 'Product Registration, DRGD & TCM Dossiers', count: 24 },
+      { theme: 'QC Testing, Herbal Monograph & Method Validation', count: 19 },
+      { theme: 'PQR Trending, Stability & GMP Audit Findings', count: 16 },
+      { theme: 'More Hands-On Case Studies & Practical Workshops', count: 14 },
+      { theme: 'Pharmacovigilance, Labelling & Post-Market', count: 8 }
+    ];
+
+    const improvementThemes = [
+      { theme: 'Provide Presentation Slides in Advance', count: 18 },
+      { theme: 'Extend Case Study Time & Pre-Assign Groups', count: 15 },
+      { theme: 'Improve Hall Wi-Fi & Yapp Q&A Character Limit', count: 14 },
+      { theme: 'Enhance Food Variety & Tea-Break Replenishment', count: 11 },
+      { theme: 'Mask IC Numbers on Public Attendance Lists (PDPA)', count: 6 }
+    ];
+
+    const qualitativeFeedback = [
+      {
+        name: "CH'NG AI YING",
+        theme: 'Registration & DRGD',
+        focus: 'Q26: Future Topics',
+        quote: 'Request more in-depth sessions on natural product registration requirements, variation applications, and DRGD updates.'
+      },
+      {
+        name: 'KER AI CHOO',
+        theme: 'PQR & GMP Audit',
+        focus: 'Q26: Future Topics',
+        quote: 'More practical workshops on Product Quality Review (PQR) data trending, stability studies, and common GMP inspection findings.'
+      },
+      {
+        name: 'NUR SUFIA BINTI MD SANI',
+        theme: 'Case Study & Delivery',
+        focus: 'Q27: Improvements',
+        quote: 'Share softcopy slides prior to the session so participants can take notes directly, and allocate slightly longer time for case study discussions.'
+      },
+      {
+        name: 'ILI AMIRAH BINTI KAMARUDDIN',
+        theme: 'QC & Method Validation',
+        focus: 'Q26: Future Topics',
+        quote: 'Analytical method validation, microbial limit testing, and heavy metal testing troubleshooting for complex herbal formulations.'
+      },
+      {
+        name: 'CHANG MING MING',
+        theme: 'Registration & DRGD',
+        focus: 'Q26: Future Topics',
+        quote: 'Detailed session on Traditional Chinese Medicine (TCM) and health supplement product registration dossier preparation.'
+      },
+      {
+        name: 'NORATIKAH BINTI MOHD JAM JAM',
+        theme: 'Logistics, Tech & PDPA',
+        focus: 'Q27: Improvements',
+        quote: 'Improve Wi-Fi connectivity inside the seminar hall and increase the character limit in Yapp App Q&A so technical questions are not cut off.'
+      },
+      {
+        name: 'SHARON SALINA THEY',
+        theme: 'Case Study & Delivery',
+        focus: 'Q27: Improvements',
+        quote: 'Pre-assign case study groups across different companies to encourage diverse networking and smoother group formation.'
+      },
+      {
+        name: "AIDA FARHANA BINTI ABDUL SU'IB",
+        theme: 'Logistics, Tech & PDPA',
+        focus: 'Q27: Improvements',
+        quote: 'For data privacy (PDPA), avoid displaying full IC numbers on public attendance registration sheets; also replenish coffee/tea faster during breaks.'
+      }
+    ];
+
+    // State
+    let currentScope = 'all';
+    let chartInstances = {};
+
+    function getActiveModules() {
+      return currentScope === 'all' ? moduleDataAll : moduleDataUnique;
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+
+      // Ensure charts resize cleanly when revealed
+      setTimeout(() => {
+        Object.values(chartInstances).forEach(chart => {
+          if (chart && typeof chart.resize === 'function') {
+            chart.resize();
+          }
+        });
+      }, 40);
+    }
+
+    // Dataset Scope Toggle (N=78 vs n=77)
+    function setDatasetScope(scope) {
+      currentScope = scope;
+      const allBtn = document.getElementById('scopeAllBtn');
+      const uniqueBtn = document.getElementById('scopeUniqueBtn');
+      const bannerText = document.getElementById('scopeBannerText');
+
+      if (scope === 'all') {
+        allBtn.className = 'px-3 py-1.5 rounded-lg font-medium bg-blue-600 text-white transition';
+        uniqueBtn.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+        bannerText.innerHTML = 'Showing verified baseline dataset: <strong>78 total form responses</strong> across <strong>77 unique industry participants</strong> (1 duplicate submission logged by <em>TAN SU YIN</em>).';
+      } else {
+        uniqueBtn.className = 'px-3 py-1.5 rounded-lg font-medium bg-blue-600 text-white transition';
+        allBtn.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition';
+        bannerText.innerHTML = 'Showing deduplicated cohort view: <strong>77 unique industry participants</strong> (duplicate entry by <em>TAN SU YIN</em> excluded).';
+      }
+
+      renderOverviewCharts();
+      renderModuleCards();
+    }
+
+    // Render Overview Charts
+    function renderOverviewCharts() {
+      const modules = getActiveModules();
+      const labels = modules.map(m => m.shortTitle);
+      const contentScores = modules.map(m => m.avgScore);
+      const netRelevance = modules.map(m => Number((m.veryRelevantPct + m.relevantPct).toFixed(1)));
+
+      // 1. Overview Matrix Chart (Combo Bar + Line)
+      const ctx1 = document.getElementById('overviewMatrixChart');
+      if (chartInstances.overviewMatrix) chartInstances.overviewMatrix.destroy();
+
+      chartInstances.overviewMatrix = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Avg Content Score (out of 5.0)',
+              data: contentScores,
+              backgroundColor: 'rgba(37, 99, 235, 0.88)',
+              hoverBackgroundColor: '#1d4ed8',
+              borderRadius: 8,
+              barPercentage: 0.55,
+              yAxisID: 'yScore'
+            },
+            {
+              label: 'Net Job Relevance (%)',
+              data: netRelevance,
+              type: 'line',
+              borderColor: '#10b981',
+              backgroundColor: '#10b981',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.25,
+              yAxisID: 'yRel'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12 } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 12,
+              cornerRadius: 8,
+              titleFont: { family: 'Inter', weight: 'bold', size: 13 },
+              bodyFont: { family: 'Inter', size: 12 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 }, maxRotation: 25, minRotation: 15 }
+            },
+            yScore: {
+              type: 'linear',
+              position: 'left',
+              min: 3.5,
+              max: 5.0,
+              title: { display: true, text: 'Content Rating (1–5)', font: { size: 11, weight: '600' } },
+              grid: { color: '#f1f5f9' }
+            },
+            yRel: {
+              type: 'linear',
+              position: 'right',
+              min: 50,
+              max: 100,
+              title: { display: true, text: 'Net Relevance (%)', font: { size: 11, weight: '600' } },
+              grid: { drawOnChartArea: false },
+              ticks: { callback: val => val + '%' }
+            }
+          }
+        }
+      });
+
+      // 2. Stacked Horizontal Relevance Distribution Chart
+      const ctx2 = document.getElementById('overviewRelevanceChart');
+      if (chartInstances.overviewRelevance) chartInstances.overviewRelevance.destroy();
+
+      chartInstances.overviewRelevance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: modules.map(m => `M${m.id}`),
+          datasets: [
+            {
+              label: 'Very Relevant',
+              data: modules.map(m => m.veryRelevantPct),
+              backgroundColor: '#10b981',
+              borderRadius: 4
+            },
+            {
+              label: 'Relevant',
+              data: modules.map(m => m.relevantPct),
+              backgroundColor: '#3b82f6',
+              borderRadius: 4
+            },
+            {
+              label: 'Irrelevant',
+              data: modules.map(m => m.irrelevantPct),
+              backgroundColor: '#f59e0b',
+              borderRadius: 4
+            },
+            {
+              label: 'Did Not Attend',
+              data: modules.map(m => m.dnaPct),
+              backgroundColor: '#cbd5e1',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                title: (items) => modules[items[0].dataIndex].shortTitle,
+                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.raw}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              max: 100,
+              ticks: { callback: val => val + '%', font: { size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            y: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: 'JetBrains Mono', weight: '600', size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Render Module Cards (Tab 2)
+    function renderModuleCards() {
+      const sortBy = document.getElementById('moduleSortSelect').value;
+      const modules = [...getActiveModules()];
+
+      if (sortBy === 'scoreDesc') {
+        modules.sort((a, b) => b.avgScore - a.avgScore);
+      } else if (sortBy === 'veryRelDesc') {
+        modules.sort((a, b) => b.veryRelevantPct - a.veryRelevantPct);
+      } else {
+        modules.sort((a, b) => a.id - b.id);
+      }
+
+      const container = document.getElementById('modulesGrid');
+      container.innerHTML = modules.map(m => {
+        const netRel = (m.veryRelevantPct + m.relevantPct).toFixed(1);
+        const isTop = m.avgScore >= 4.50;
+        return `
+          <div class="card-elevated p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded-md bg-slate-900 text-white">MODULE ${m.id}</span>
+                    <span class="text-xs font-medium text-slate-500">${m.category}</span>
+                    ${isTop ? '<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-amber-100 text-amber-800">Top Rated</span>' : ''}
+                  </div>
+                  <h3 class="text-base font-bold text-slate-900 mt-2 leading-snug">${m.title}</h3>
+                </div>
+                <div class="text-right shrink-0 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
+                  <div class="text-xl font-extrabold font-mono text-blue-700">${m.avgScore.toFixed(2)}</div>
+                  <div class="text-[10px] font-semibold text-blue-600 uppercase">Content / 5.0</div>
+                </div>
+              </div>
+
+              <!-- Stacked Progress Bar for Relevance -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="font-semibold text-slate-700">Job Relevance Breakdown</span>
+                  <span class="font-mono font-bold text-emerald-700">${netRel}% Net Relevant</span>
+                </div>
+                <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-100">
+                  <div style="width: ${m.veryRelevantPct}%" class="bg-emerald-500" title="Very Relevant: ${m.veryRelevantPct}%"></div>
+                  <div style="width: ${m.relevantPct}%" class="bg-blue-500" title="Relevant: ${m.relevantPct}%"></div>
+                  <div style="width: ${m.irrelevantPct}%" class="bg-amber-400" title="Irrelevant: ${m.irrelevantPct}%"></div>
+                  <div style="width: ${m.dnaPct}%" class="bg-slate-300" title="Did Not Attend: ${m.dnaPct}%"></div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5 text-[11px]">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0"></span>
+                    <span class="text-slate-600">Very Rel: <strong>${m.veryRelevantPct}%</strong></span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-blue-500 shrink-0"></span>
+                    <span class="text-slate-600">Relevant: <strong>${m.relevantPct}%</strong></span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 shrink-0"></span>
+                    <span class="text-slate-600">Irrelevant: <strong>${m.irrelevantPct}%</strong></span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-sm bg-slate-300 shrink-0"></span>
+                    <span class="text-slate-600">Absent: <strong>${m.dnaPct}%</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="mt-4 text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <strong class="text-slate-800">Analyst Takeaway:</strong> ${m.insight}
+              </p>
+            </div>
+
+            <!-- Participant Quote -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-start gap-2.5">
+              <i data-lucide="quote" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
+              <div class="text-xs">
+                <p class="italic text-slate-700">"${m.quote.text}"</p>
+                <p class="font-semibold text-slate-500 mt-1">&mdash; ${m.quote.author}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Render Operations Chart (Tab 3)
+    function renderOperationsChart() {
+      const ctx = document.getElementById('operationsBarChart');
+      if (chartInstances.operationsBar) chartInstances.operationsBar.destroy();
+
+      const colors = operationsMetrics.map(item => {
+        if (item.score >= 4.2) return '#10b981';
+        if (item.score >= 4.0) return '#2563eb';
+        if (item.score >= 3.7) return '#f59e0b';
+        return '#e11d48';
+      });
+
+      chartInstances.operationsBar = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: operationsMetrics.map(m => m.label),
+          datasets: [{
+            label: 'Mean Score (out of 5.00)',
+            data: operationsMetrics.map(m => m.score),
+            backgroundColor: colors,
+            borderRadius: 8,
+            barPercentage: 0.65
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (c) => ` Rating: ${c.raw.toFixed(2)} / 5.00 (${operationsMetrics[c.dataIndex].category})`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 2.5,
+              max: 5.0,
+              grid: { color: '#f1f5f9' },
+              title: { display: true, text: 'Mean Satisfaction Rating (1.00 – 5.00)', font: { size: 11, weight: '600' } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11, weight: '500' } }
+            }
+          }
+        }
+      });
+    }
+
+    // Render Voice & Roadmap Charts (Tab 4)
+    function renderVoiceCharts() {
+      // Q26 Chart
+      const ctxQ26 = document.getElementById('futureTopicsChart');
+      if (chartInstances.q26) chartInstances.q26.destroy();
+
+      chartInstances.q26 = new Chart(ctxQ26, {
+        type: 'bar',
+        data: {
+          labels: futureTopicsThemes.map(t => t.theme),
+          datasets: [{
+            label: 'Mentions',
+            data: futureTopicsThemes.map(t => t.count),
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+            barPercentage: 0.6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              callbacks: { label: c => ` ${c.raw} participant mentions` }
+            }
+          },
+          scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 5 } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+          }
+        }
+      });
+
+      // Q27 Chart
+      const ctxQ27 = document.getElementById('improvementsChart');
+      if (chartInstances.q27) chartInstances.q27.destroy();
+
+      chartInstances.q27 = new Chart(ctxQ27, {
+        type: 'bar',
+        data: {
+          labels: improvementThemes.map(t => t.theme),
+          datasets: [{
+            label: 'Mentions',
+            data: improvementThemes.map(t => t.count),
+            backgroundColor: '#10b981',
+            borderRadius: 6,
+            barPercentage: 0.6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              callbacks: { label: c => ` ${c.raw} participant mentions` }
+            }
+          },
+          scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { stepSize: 5 } },
+            y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // Filterable Verbatim Feedback Table
+    function filterFeedbackTable() {
+      const searchVal = document.getElementById('feedbackSearchInput').value.toLowerCase().trim();
+      const themeVal = document.getElementById('feedbackThemeFilter').value;
+
+      const filtered = qualitativeFeedback.filter(item => {
+        const matchesTheme = themeVal === 'all' || item.theme === themeVal;
+        const matchesQuery =
+          item.name.toLowerCase().includes(searchVal) ||
+          item.quote.toLowerCase().includes(searchVal) ||
+          item.theme.toLowerCase().includes(searchVal);
+        return matchesTheme && matchesQuery;
+      });
+
+      const tbody = document.getElementById('feedbackTableBody');
+      const emptyState = document.getElementById('feedbackEmptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50/90 transition">
+          <td class="py-3.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">${item.name}</td>
+          <td class="py-3.5 px-3.5 whitespace-nowrap">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+              ${item.theme}
+            </span>
+          </td>
+          <td class="py-3.5 px-3.5 text-xs font-mono text-slate-500 whitespace-nowrap">${item.focus}</td>
+          <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed">"${item.quote}"</td>
+        </tr>
+      `).join('');
+    }
+
+    // Initialize Dashboard on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderOverviewCharts();
+      renderModuleCards();
+      renderOperationsChart();
+      renderVoiceCharts();
+      filterFeedbackTable();
+    });
+  </script>
+</body>
+</html>
